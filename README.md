@@ -11,6 +11,10 @@ Noct provides a familiar banking experience while keeping balances, transfers, l
 - **Confidential Borrowing** — borrow against encrypted collateral with an on-chain encrypted risk engine
 - **Banking UI** — Next.js frontend with Dashboard, Payments, Lending, Borrowing, and Assets
 
+## [Live Demo](https://noct-theta.vercel.app/)
+
+## [Video Demo](https://www.loom.com/share/5b80a3dbc4e74d4499d25cf444081be7)
+
 ## Project structure
 
 ```

@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+:root {
+  --noct-blue: #0052cc;
+  --noct-blue-hover: #0043a8;
+  --noct-blue-light: #ebf2ff;
+  --noct-blue-muted: #dbeafe;
+  --noct-navy: #003b95;
+  --noct-bg: #f4f6f9;
+  --noct-surface: #ffffff;
+  --noct-border: #e2e8f0;
+  --noct-text: #0f172a;
+  --noct-muted: #64748b;
+  --noct-success: #10b981;
+  --noct-success-bg: #ecfdf5;
+  --noct-danger: #ef4444;
+  --noct-danger-bg: #fef2f2;
+  --background: var(--noct-bg);
+  --foreground: var(--noct-text);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-noct-blue: var(--noct-blue);
+  --color-noct-blue-light: var(--noct-blue-light);
+  --color-noct-navy: var(--noct-navy);
+  --color-noct-muted: var(--noct-muted);
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+input,
+select,
+textarea {
+  color: inherit;
+}
+
+.noct-card {
+  background: var(--noct-surface);
+  border: 1px solid var(--noct-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.noct-blur {
+  filter: blur(8px);
+  user-select: none;
+}
+
+@keyframes noct-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes noct-bar-grow {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes noct-chart-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes noct-chart-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes noct-pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@keyframes noct-flow-path-march {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes noct-flow-particle-travel {
+  0% {
+    left: 6%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: 78%;
+    opacity: 0;
+  }
+}
+
+@keyframes noct-flow-particle-travel-v {
+  0% {
+    top: 8%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    top: 68%;
+    opacity: 0;
+  }
+}
+
+.noct-flow-path {
+  stroke-dasharray: 7 5;
+  animation: noct-flow-path-march 1.4s linear infinite;
+}
+
+.noct-flow-particle {
+  animation: noct-flow-particle-travel 2.2s ease-in-out infinite;
+}
+
+.noct-flow-particle-v {
+  animation: noct-flow-particle-travel-v 2.2s ease-in-out infinite;
+}
+
+.noct-heatmap-cell {
+  opacity: 0;
+  animation: noct-fade-up 0.45s ease-out forwards;
+}
+
+.noct-flow-node {
+  animation: noct-fade-up 0.5s ease-out both;
+}
+
+.noct-animate-in {
+  animation: noct-fade-up 0.55s ease-out both;
+}
+
+.noct-bar-grow {
+  animation: noct-bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.noct-chart-line {
+  stroke-dasharray: 500;
+  stroke-dashoffset: 500;
+  animation: noct-chart-draw 1.4s ease-out 0.3s forwards;
+}
+
+.noct-chart-area {
+  opacity: 0;
+  animation: noct-fade-up 0.8s ease-out 0.6s forwards;
+}
+
+.noct-chart-dot {
+  opacity: 0;
+  animation: noct-chart-fade-in 0.35s ease-out forwards;
+}
+
+.noct-pulse-ring {
+  animation: noct-pulse-ring 1.8s ease-out infinite;
+}
+
+@keyframes noct-donut-draw {
+  from {
+    stroke-dasharray: 0 1000;
+  }
+}
+
+.noct-donut-segment {
+  animation: noct-donut-draw 0.9s ease-out both;
+}
+
+.noct-card-hover {
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.noct-card-hover:hover {
+  border-color: rgba(0, 82, 204, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 82, 204, 0.08);
+  transform: translateY(-2px);
+}
+
+/* RainbowKit modal accent alignment */
+[data-rk] {
+  --rk-colors-accentColor: #0052cc;
+  --rk-colors-accentColorForeground: #ffffff;
+}

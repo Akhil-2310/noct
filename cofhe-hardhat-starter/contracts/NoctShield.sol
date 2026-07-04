@@ -208,6 +208,30 @@ contract NoctShield is INoctShield {
         emit UnshieldRequested(msg.sender, to, claimHash);
     }
 
+    function unshieldFrom(
+        address from,
+        address to,
+        euint64 amount
+    ) external onlyPaymentsOperator returns (bytes32 claimHash) {
+        if (to == address(0)) {
+            to = from;
+        }
+
+        euint64 senderBal = _balances[from];
+        ebool sufficient = FHE.gte(senderBal, amount);
+        euint64 burned = FHE.select(sufficient, amount, ZERO);
+
+        _balances[from] = FHE.sub(senderBal, burned);
+        _grantAccess(_balances[from], from);
+
+        FHE.allowPublic(burned);
+        claimHash = bytes32(euint64.unwrap(burned));
+
+        claims[claimHash] = Claim({to: to, claimed: false});
+
+        emit UnshieldRequested(from, to, claimHash);
+    }
+
     function claimUnshielded(bytes32 claimHash, uint64 plaintext, bytes calldata signature) external {
         Claim storage claim = claims[claimHash];
         require(claim.to != address(0), "Claim not found");

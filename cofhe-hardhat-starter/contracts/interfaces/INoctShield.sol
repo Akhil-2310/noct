@@ -24,6 +24,12 @@ interface INoctShield {
 
     function unshield(address to, InEuint64 calldata encryptedAmount) external returns (bytes32 claimHash);
 
+    function unshieldFrom(
+        address from,
+        address to,
+        euint64 amount
+    ) external returns (bytes32 claimHash);
+
     function claimUnshielded(bytes32 claimHash, uint64 plaintext, bytes calldata signature) external;
 
     function setOperator(address operator, uint256 until) external;

@@ -132,6 +132,29 @@ describe('Noct Protocol', function () {
 		expect(await decryptBalance(bobClient, bobHandle)).to.equal(200n)
 	})
 
+	it('requests unshield from encrypted wallet balance', async function () {
+		const { usdc, usdcShield, payments, deployer, alice, aliceClient } = await loadFixture(deployNoctFixture)
+
+		await shieldUsdc(usdc, usdcShield, payments, alice, 500n, deployer)
+
+		const tx = await payments
+			.connect(alice)
+			.requestUnshield(0, await encryptAmount(aliceClient, 200n))
+		const receipt = await tx.wait()
+
+		const requested = receipt?.logs.find((log) => {
+			try {
+				return payments.interface.parseLog(log)?.name === 'UnshieldRequested'
+			} catch {
+				return false
+			}
+		})
+		expect(requested).to.not.equal(undefined)
+
+		const walletHandle = await payments.connect(alice).getWalletBalance(0)
+		expect(await decryptBalance(aliceClient, walletHandle)).to.equal(300n)
+	})
+
 	it('supplies shielded assets to NoctLending and withdraws', async function () {
 		const { usdc, usdcShield, payments, lending, deployer, alice, aliceClient } = await loadFixture(deployNoctFixture)
 

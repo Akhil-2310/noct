@@ -126,9 +126,10 @@ contract NoctPayments is INoctPayments {
         require(address(shield) != address(0), "Shield not registered");
 
         euint64 amount = FHE.asEuint64(encryptedAmount);
-        _debitWalletInternal(msg.sender, asset, amount);
+        euint64 debited = _debitWalletInternal(msg.sender, asset, amount);
 
-        claimHash = shield.unshield(msg.sender, encryptedAmount);
+        FHE.allow(debited, address(shield));
+        claimHash = shield.unshieldFrom(msg.sender, msg.sender, debited);
         emit UnshieldRequested(msg.sender, asset, claimHash);
     }
 

@@ -8,3 +8,6 @@ cache
 coverage
 deployments
 typechain-types
+
+# Prevent accidental nested git repositories in the monorepo
+**/.git/

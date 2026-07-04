@@ -150,6 +150,7 @@ export function AmountForm({
   submitLabel,
   disabled,
   layout = "horizontal",
+  fixedAsset,
 }: {
   assetId: AssetId;
   onAssetChange: (asset: AssetId) => void;
@@ -159,14 +160,18 @@ export function AmountForm({
   submitLabel: string;
   disabled?: boolean;
   layout?: "horizontal" | "stacked";
+  /** Hide asset picker when the form only supports one asset (e.g. shield mUSDC). */
+  fixedAsset?: boolean;
 }) {
   const [pending, setPending] = useState(false);
+  const asset = ASSETS.find((item) => item.id === assetId)!;
 
   return (
     <form
       className={cn(
         "grid gap-4",
-        layout === "horizontal" ? "md:grid-cols-[1fr_1fr_auto]" : "max-w-xl",
+        layout === "horizontal" ? "md:grid-cols-[1fr_1fr_auto]" : "",
+        fixedAsset ? "grid-cols-1" : "",
       )}
       onSubmit={async (event) => {
         event.preventDefault();
@@ -178,18 +183,26 @@ export function AmountForm({
         }
       }}
     >
-      <Field label="Asset">
-        <Select
-          value={assetId}
-          onChange={(event) => onAssetChange(Number(event.target.value) as AssetId)}
-        >
-          {ASSETS.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.symbol}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      {fixedAsset ? (
+        <Field label="Asset">
+          <div className="flex h-[42px] items-center rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-800">
+            {asset.symbol}
+          </div>
+        </Field>
+      ) : (
+        <Field label="Asset">
+          <Select
+            value={assetId}
+            onChange={(event) => onAssetChange(Number(event.target.value) as AssetId)}
+          >
+            {ASSETS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.symbol}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
 
       <Field label="Amount">
         <Input

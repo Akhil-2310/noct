@@ -1,7 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Shield, Info } from "lucide-react";
+import {
+  ArrowRightLeft,
+  CheckCircle2,
+  Droplets,
+  Info,
+  Lock,
+  Shield,
+  Unlock,
+} from "lucide-react";
 import {
   Badge,
   Button,
@@ -12,6 +20,11 @@ import {
   SectionTitle,
   Select,
 } from "@/components/ui";
+import {
+  ActionCardHeader,
+  PaymentsFlowDiagram,
+  TransferHistoryPanel,
+} from "@/components/payments-charts";
 import { AmountForm, EncryptedBalancePanel, useParsedAmount } from "@/components/vault-forms";
 import { MusdcFaucetPanel } from "@/components/musdc-faucet";
 import {
@@ -20,6 +33,7 @@ import {
   type PendingUnshieldClaim,
 } from "@/hooks/useNoctVault";
 import { ASSETS, type AssetId } from "@/lib/assets";
+import { cn } from "@/lib/utils";
 
 function truncateHash(hash: string) {
   return `${hash.slice(0, 10)}…${hash.slice(-8)}`;
@@ -89,120 +103,114 @@ export default function PaymentsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Payments"
-        subtitle="Shield assets, transfer privately, and unshield back to your wallet."
+        subtitle="Shield public testnet assets into encrypted balances, transfer privately between wallets, and unshield back when you need public tokens."
         badge={
           <Badge variant="blue">
-            <Shield className="h-3 w-3" />
-            Confidential transfers
+            <Lock className="h-3 w-3" />
+            FHE protected
           </Badge>
         }
       />
 
-      <MusdcFaucetPanel />
+      <PaymentsFlowDiagram />
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {ASSETS.map((asset) => (
-          <EncryptedBalancePanel
-            key={asset.id}
-            assetId={asset.id}
-            kind="wallet"
-            title={`${asset.symbol} wallet`}
-            compact
-          />
-        ))}
+      <div className="noct-animate-in" style={{ animationDelay: "80ms" }}>
+        <MusdcFaucetPanel />
       </div>
 
-      <Card className="p-6">
-        <SectionTitle
-          title="Private transfer history"
-          action={
-            <Button variant="outline" onClick={() => refetchTransfers()} disabled={transfersFetching}>
-              {transfersFetching ? "Refreshing..." : "Refresh"}
-            </Button>
-          }
-        />
-        <p className="mb-4 text-sm text-slate-500">
-          On-chain events only — transfer amounts stay encrypted.
-        </p>
-        {transfersLoading || transfersFetching ? (
-          <p className="text-sm text-slate-500">Loading transfer history from Sepolia...</p>
-        ) : transfers.length === 0 ? (
-          <p className="text-sm text-slate-500">No private transfers yet.</p>
-        ) : (
-          <div className="space-y-2">
-            {transfers.map((transfer) => {
-              const asset = ASSETS.find((item) => item.id === transfer.asset)!;
-              const counterparty =
-                transfer.direction === "sent" ? transfer.to : transfer.from;
-              return (
-                <div
-                  key={`${transfer.transactionHash}-${transfer.direction}`}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 px-4 py-3"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-slate-900">
-                      {transfer.direction === "sent" ? "Sent" : "Received"} {asset.symbol}
-                    </p>
-                    <p className="font-mono text-xs text-slate-500">
-                      {transfer.direction === "sent" ? "To" : "From"} {truncateHash(counterparty)}
-                    </p>
-                  </div>
-                  <a
-                    href={`https://sepolia.etherscan.io/tx/${transfer.transactionHash}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-medium text-[#0052cc] hover:underline"
-                  >
-                    View tx
-                  </a>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </Card>
+      <div className="noct-animate-in" style={{ animationDelay: "120ms" }}>
+        <SectionTitle title="Encrypted wallets" />
+        <div className="grid gap-4 md:grid-cols-2">
+          {ASSETS.map((asset, index) => (
+            <EncryptedBalancePanel
+              key={asset.id}
+              assetId={asset.id}
+              kind="wallet"
+              title={`${asset.symbol} wallet`}
+              compact
+              animationDelay={160 + index * 80}
+            />
+          ))}
+        </div>
+      </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="p-6">
-          <SectionTitle title="Shield assets" />
-          <div className="grid gap-4">
-            <AmountForm
-              assetId={0}
-              onAssetChange={() => {}}
-              amount={shieldUsdcAmount}
-              onAmountChange={setShieldUsdcAmount}
-              submitLabel="Shield mUSDC"
-              disabled={!protocolReady}
-              layout="stacked"
-              onSubmit={async () => {
-                await shieldToken(0, parsedShieldUsdc);
-                setShieldUsdcAmount("");
-              }}
-            />
-            <AmountForm
-              assetId={1}
-              onAssetChange={() => {}}
-              amount={shieldEthAmount}
-              onAmountChange={setShieldEthAmount}
-              submitLabel="Shield ETH"
-              disabled={!protocolReady}
-              layout="stacked"
-              onSubmit={async () => {
-                await shieldEth(parsedShieldEth);
-                setShieldEthAmount("");
-              }}
-            />
+      <div className="grid gap-5 xl:grid-cols-3">
+        <Card className="noct-animate-in noct-card-hover p-6 xl:col-span-1" style={{ animationDelay: "240ms" }}>
+          <ActionCardHeader
+            icon={Shield}
+            title="Shield assets"
+            description="Convert public mUSDC or ETH into encrypted Noct wallet balances."
+            accent="blue"
+          />
+          <div className="mt-6 space-y-5">
+            <div className="rounded-xl border border-[#0052cc]/15 bg-[#ebf2ff]/20 p-4">
+              <div className="mb-4 flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0052cc] shadow-sm">
+                  <Droplets className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">mUSDC</p>
+                  <p className="text-xs text-slate-500">6 decimals · public on shield</p>
+                </div>
+              </div>
+              <AmountForm
+                assetId={0}
+                fixedAsset
+                onAssetChange={() => {}}
+                amount={shieldUsdcAmount}
+                onAmountChange={setShieldUsdcAmount}
+                submitLabel="Shield mUSDC"
+                disabled={!protocolReady}
+                layout="stacked"
+                onSubmit={async () => {
+                  await shieldToken(0, parsedShieldUsdc);
+                  setShieldUsdcAmount("");
+                }}
+              />
+            </div>
+
+            <div className="rounded-xl border border-violet-200/60 bg-violet-50/40 p-4">
+              <div className="mb-4 flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-violet-700 shadow-sm">
+                  <Shield className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">ETH</p>
+                  <p className="text-xs text-slate-500">Min step 0.000001 ETH</p>
+                </div>
+              </div>
+              <AmountForm
+                assetId={1}
+                fixedAsset
+                onAssetChange={() => {}}
+                amount={shieldEthAmount}
+                onAmountChange={setShieldEthAmount}
+                submitLabel="Shield ETH"
+                disabled={!protocolReady}
+                layout="stacked"
+                onSubmit={async () => {
+                  await shieldEth(parsedShieldEth);
+                  setShieldEthAmount("");
+                }}
+              />
+            </div>
           </div>
         </Card>
 
-        <Card className="p-6">
-          <SectionTitle title="Private transfer" />
-          <div className="grid gap-4">
+        <Card className="noct-animate-in noct-card-hover p-6 xl:col-span-1" style={{ animationDelay: "320ms" }}>
+          <ActionCardHeader
+            icon={ArrowRightLeft}
+            title="Private transfer"
+            description="Send encrypted funds to another Noct wallet. Amount stays hidden on-chain."
+            accent="violet"
+          />
+          <div className="mt-6 space-y-4">
             <Field label="Recipient address">
               <Input
                 value={recipient}
                 onChange={(event) => setRecipient(event.target.value)}
                 placeholder="0x..."
+                className="font-mono text-sm"
               />
             </Field>
             <AmountForm
@@ -219,36 +227,49 @@ export default function PaymentsPage() {
                 setRecipient("");
               }}
             />
+            <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+              Only <strong className="text-slate-700">from</strong>, <strong className="text-slate-700">to</strong>,
+              and <strong className="text-slate-700">asset</strong> are visible on Etherscan.
+            </div>
           </div>
         </Card>
-      </div>
 
-      <Card className="p-6">
-        <SectionTitle title="Unshield" />
-        <div className="flex items-start gap-2 rounded-lg bg-[#ebf2ff] p-3 text-xs text-[#0052cc]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0" />
-          <p>Request unshield burns your confidential balance and creates a claim. Complete it with decrypt + claim.</p>
-        </div>
-        <div className="mt-5">
-          <AmountForm
-            assetId={unshieldAssetId}
-            onAssetChange={setUnshieldAssetId}
-            amount={unshieldAmount}
-            onAmountChange={setUnshieldAmount}
-            submitLabel="Request unshield"
-            disabled={!protocolReady}
-            layout="stacked"
-            onSubmit={async () => {
-              const claim = await requestUnshield(unshieldAssetId, parsedUnshieldAmount);
-              addPendingClaim(claim);
-              setUnshieldAmount("");
-              setClaimStatus("Unshield requested. Complete the claim below.");
-            }}
+        <Card className="noct-animate-in noct-card-hover p-6 xl:col-span-1" style={{ animationDelay: "400ms" }}>
+          <ActionCardHeader
+            icon={Unlock}
+            title="Unshield"
+            description="Burn encrypted balance and claim public tokens back to your wallet."
+            accent="amber"
           />
-        </div>
-        <div className="mt-4">
+          <div className="mt-5 flex items-start gap-2 rounded-xl border border-amber-200/60 bg-amber-50/50 p-3 text-xs leading-relaxed text-amber-900/80">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <p>
+              Step 1: request unshield (creates a claim). Step 2: decrypt locally and submit the
+              claim to receive public tokens.
+            </p>
+          </div>
+
+          <div className="mt-5">
+            <AmountForm
+              assetId={unshieldAssetId}
+              onAssetChange={setUnshieldAssetId}
+              amount={unshieldAmount}
+              onAmountChange={setUnshieldAmount}
+              submitLabel="Request unshield"
+              disabled={!protocolReady}
+              layout="stacked"
+              onSubmit={async () => {
+                const claim = await requestUnshield(unshieldAssetId, parsedUnshieldAmount);
+                addPendingClaim(claim);
+                setUnshieldAmount("");
+                setClaimStatus("Unshield requested. Complete the claim below.");
+              }}
+            />
+          </div>
+
           <Button
             variant="outline"
+            className="mt-3 w-full"
             disabled={!protocolReady || !unshieldAmount}
             onClick={async () => {
               try {
@@ -262,73 +283,95 @@ export default function PaymentsPage() {
           >
             Request & claim in one step
           </Button>
-        </div>
 
-        {pendingClaims.length > 0 ? (
-          <div className="mt-5 space-y-2">
-            <p className="text-sm font-medium text-slate-700">Pending claims</p>
-            {pendingClaims.map((claim) => {
-              const asset = ASSETS.find((item) => item.id === claim.asset)!;
-              const busy = claimingHash === claim.claimHash;
-              return (
-                <div
-                  key={claim.claimHash}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 px-4 py-3"
-                >
-                  <div>
-                    <p className="text-sm font-medium">{asset.symbol}</p>
-                    <p className="font-mono text-xs text-slate-400">{truncateHash(claim.claimHash)}</p>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    disabled={!protocolReady || busy}
-                    onClick={() => onCompleteClaim(claim)}
+          {pendingClaims.length > 0 ? (
+            <div className="mt-5 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Pending claims</p>
+              {pendingClaims.map((claim) => {
+                const asset = ASSETS.find((item) => item.id === claim.asset)!;
+                const busy = claimingHash === claim.claimHash;
+                return (
+                  <div
+                    key={claim.claimHash}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#0052cc]/15 bg-[#ebf2ff]/30 px-4 py-3"
                   >
-                    {busy ? "Claiming..." : "Decrypt & claim"}
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-        ) : null}
+                    <div>
+                      <p className="text-sm font-semibold text-slate-900">{asset.symbol}</p>
+                      <p className="font-mono text-xs text-slate-500">{truncateHash(claim.claimHash)}</p>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      disabled={!protocolReady || busy}
+                      onClick={() => onCompleteClaim(claim)}
+                    >
+                      {busy ? "Claiming..." : "Decrypt & claim"}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
 
-        <div className="mt-5 grid gap-4 md:grid-cols-[1fr_2fr_auto]">
-          <Field label="Asset">
-            <Select
-              value={manualClaimAsset}
-              onChange={(event) => setManualClaimAsset(Number(event.target.value) as AssetId)}
+          <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Manual claim</p>
+            <div className="mt-3 grid gap-3">
+              <Field label="Asset">
+                <Select
+                  value={manualClaimAsset}
+                  onChange={(event) => setManualClaimAsset(Number(event.target.value) as AssetId)}
+                >
+                  {ASSETS.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.symbol}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Claim hash">
+                <Input
+                  value={manualClaimHash}
+                  onChange={(event) => setManualClaimHash(event.target.value)}
+                  placeholder="0x..."
+                  className="font-mono text-xs"
+                />
+              </Field>
+              <Button
+                variant="outline"
+                disabled={!protocolReady || !manualClaimHash.startsWith("0x")}
+                onClick={() =>
+                  onCompleteClaim({
+                    asset: manualClaimAsset,
+                    claimHash: manualClaimHash as `0x${string}`,
+                  })
+                }
+              >
+                Claim with hash
+              </Button>
+            </div>
+          </div>
+
+          {claimStatus ? (
+            <p
+              className={cn(
+                "mt-4 flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm",
+                claimStatus.toLowerCase().includes("complete") || claimStatus.toLowerCase().includes("requested")
+                  ? "bg-[#ecfdf5] text-[#059669]"
+                  : "bg-[#fef2f2] text-[#dc2626]",
+              )}
             >
-              {ASSETS.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.symbol}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Claim hash">
-            <Input
-              value={manualClaimHash}
-              onChange={(event) => setManualClaimHash(event.target.value)}
-              placeholder="0x..."
-              className="font-mono text-xs"
-            />
-          </Field>
-          <Button
-            variant="outline"
-            className="self-end"
-            disabled={!protocolReady || !manualClaimHash.startsWith("0x")}
-            onClick={() =>
-              onCompleteClaim({
-                asset: manualClaimAsset,
-                claimHash: manualClaimHash as `0x${string}`,
-              })
-            }
-          >
-            Claim
-          </Button>
-        </div>
-        {claimStatus ? <p className="mt-3 text-sm text-slate-600">{claimStatus}</p> : null}
-      </Card>
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              {claimStatus}
+            </p>
+          ) : null}
+        </Card>
+      </div>
+
+      <TransferHistoryPanel
+        transfers={transfers}
+        loading={transfersLoading}
+        refreshing={transfersFetching}
+        onRefresh={() => refetchTransfers()}
+      />
     </div>
   );
 }

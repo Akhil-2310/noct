@@ -1,0 +1,21 @@
+{
+  "name": "noct",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Privacy-first decentralized money market on Fhenix",
+  "scripts": {
+    "contracts:compile": "pnpm --filter @noct/contracts compile",
+    "contracts:test": "pnpm --filter @noct/contracts test",
+    "contracts:deploy:local": "pnpm --filter @noct/contracts localcofhe:deploy-noct",
+    "contracts:deploy:sepolia": "pnpm --filter @noct/contracts eth-sepolia:deploy-noct",
+    "frontend:dev": "pnpm --filter @noct/frontend dev",
+    "frontend:build": "pnpm --filter @noct/frontend build",
+    "dev": "pnpm frontend:dev"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "pnpm": {
+    "overrides": {
+      "@fhenixprotocol/cofhe-contracts": "0.1.3"
+    }
+  }
+}

@@ -49,11 +49,16 @@ const config: HardhatUserConfig = {
   },
 
   etherscan: {
+    enabled: Boolean(process.env.ETHERSCAN_API_KEY),
     apiKey: {
       "eth-sepolia": process.env.ETHERSCAN_API_KEY || "",
       "arb-sepolia": process.env.ARBISCAN_API_KEY || "",
       "base-sepolia": process.env.BASESCAN_API_KEY || "",
     },
+  },
+
+  blockscout: {
+    enabled: true,
   },
 };
 

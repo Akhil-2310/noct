@@ -19,6 +19,7 @@
 		"eth-sepolia:sync-frontend": "hardhat sync-frontend-env --deployment-network eth-sepolia",
 		"eth-sepolia:print-env": "hardhat print-frontend-env --deployment-network eth-sepolia",
 		"eth-sepolia:faucet": "hardhat faucet-usdc --network eth-sepolia",
+		"eth-sepolia:verify-noct": "hardhat verify-noct --network eth-sepolia",
 		"localcofhe:stop": "hardhat localcofhe:stop",
 		"eth-sepolia:deploy-counter": "hardhat deploy-counter --network eth-sepolia",
 		"eth-sepolia:increment-counter": "hardhat increment-counter --network eth-sepolia",
